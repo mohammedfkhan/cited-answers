@@ -1,11 +1,11 @@
 # Cited Answers
 
-A document assistant that will answer questions with citations to the exact
-source passages, and say "I don't know" when the documents don't have the answer.
+A document assistant that answers questions with citations to the exact source
+passages, and says "I don't know" when the documents don't have the answer.
 
-**Status:** in progress. You can upload PDF and text files, which are split
-into chunks and stored with embeddings, and search for the passages closest to a
-question. LLM answers are not built yet.
+**Status:** in progress. The API can ingest documents and answer questions. The chat
+UI, CI, evaluation suite and deployment are not built yet, so answer quality has not
+been measured.
 
 ## Run it
 
@@ -48,6 +48,27 @@ is stored with a 768-number embedding from Gemini, which represents its meaning.
 Uploaded text is sent to Google's Gemini API. When this was tested in December 2026,
 its free tier allowed 100 chunks per minute, so larger files (roughly 80,000
 characters or more) failed with a 502 error and nothing was saved.
+
+## Ask a question
+
+```bash
+curl -H "Content-Type: application/json" \
+  -d '{"question": "What happens if I miss a lab?"}' \
+  http://localhost:8080/api/ask
+```
+
+The response has `answered` (true or false), the `answer`, and `citations` with the
+full text, file name and page number of each cited passage.
+
+The app says "I don't know" when:
+
+1. No passage is similar enough to the question. The LLM is not called.
+2. The LLM reports that the passages don't contain the answer.
+3. The LLM cites none of the passages it was given, for example by inventing an id.
+
+Document text is sent to the LLM as JSON data, separate from the app's instructions,
+and the LLM is told not to follow instructions inside it. This lowers the risk of
+prompt injection but does not remove it.
 
 ## Search the documents
 
