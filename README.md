@@ -4,14 +4,19 @@ A document assistant that will answer questions with citations to the exact
 source passages, and say "I don't know" when the documents don't have the answer.
 
 **Status:** in progress. You can upload PDF and text files, which are split
-into chunks and stored. Embeddings and question answering are not built yet.
+into chunks and stored with embeddings. Question answering is not built yet.
 
 ## Run it
 
-Requires Docker.
+Requires Docker and a [Gemini API key](https://aistudio.google.com/apikey).
 
 ```bash
 cp .env.example .env
+```
+
+Add your key to `.env`, then start everything:
+
+```bash
 docker compose up --build
 ```
 
@@ -36,8 +41,13 @@ curl http://localhost:8080/api/documents/1/chunks
 ```
 
 Each page is split into chunks of up to 1,000 characters. Neighbouring chunks
-share about 200 characters, so a sentence on a boundary isn't lost.
+share about 200 characters, so a sentence on a boundary isn't lost. Each chunk
+is stored with a 768-number embedding from Gemini, which represents its meaning.
+
+Uploaded text is sent to Google's Gemini API. When this was tested in December 2026,
+its free tier allowed 100 chunks per minute, so larger files (roughly 80,000
+characters or more) failed with a 502 error and nothing was saved.
 
 ## Stack
 
-Java 21, Spring Boot, PostgreSQL with pgvector, Flyway, PDFBox, Docker Compose.
+Java 21, Spring Boot, PostgreSQL with pgvector, Flyway, PDFBox, Gemini API, Docker Compose.
