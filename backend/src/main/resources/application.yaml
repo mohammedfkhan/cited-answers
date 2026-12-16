@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: cited-answers
+  config:
+    # When run outside Docker, read secrets from the repo's .env file if it exists.
+    import: "optional:file:../.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/cited_answers
+    username: cited_answers
+    password: ${DB_PASSWORD}
+
+management:
+  endpoint:
+    health:
+      # Show the status of each part (such as "db"), not just one overall status.
+      show-components: always
