@@ -1,9 +1,11 @@
 package com.citedanswers.document;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 /** All SQL for documents and chunks. The ? placeholders prevent SQL injection. */
 @Repository
@@ -15,17 +17,23 @@ public class DocumentRepository {
 		this.jdbc = jdbc;
 	}
 
-	public long insertDocument(String filename) {
-		return jdbc.sql("INSERT INTO documents (filename) VALUES (?) RETURNING id")
+	/** One transaction: if anything fails, neither the document nor its chunks are saved. */
+	@Transactional
+	public long save(String filename, List<NewChunk> chunks, List<float[]> embeddings) {
+		long documentId = jdbc.sql("INSERT INTO documents (filename) VALUES (?) RETURNING id")
 			.params(filename)
 			.query(Long.class)
 			.single();
-	}
-
-	public void insertChunk(long documentId, int chunkIndex, int pageNumber, String content) {
-		jdbc.sql("INSERT INTO chunks (document_id, chunk_index, page_number, content) VALUES (?, ?, ?, ?)")
-			.params(documentId, chunkIndex, pageNumber, content)
-			.update();
+		for (int i = 0; i < chunks.size(); i++) {
+			NewChunk chunk = chunks.get(i);
+			// pgvector reads an embedding from text such as "[0.1, 0.2]".
+			String embedding = Arrays.toString(embeddings.get(i));
+			jdbc.sql("""
+					INSERT INTO chunks (document_id, chunk_index, page_number, content, embedding)
+					VALUES (?, ?, ?, ?, ?::vector)
+					""").params(documentId, i, chunk.pageNumber(), chunk.content(), embedding).update();
+		}
+		return documentId;
 	}
 
 	public List<Chunk> findChunks(long documentId) {
