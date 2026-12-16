@@ -11,4 +11,7 @@ public interface EmbeddingClient {
 	/** Returns one embedding per text, in the same order. */
 	List<float[]> embedDocuments(List<String> texts);
 
+	/** Embeds a question so it can be compared with document embeddings. */
+	float[] embedQuery(String question);
+
 }

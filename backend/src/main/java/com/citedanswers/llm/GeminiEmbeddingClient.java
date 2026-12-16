@@ -47,6 +47,11 @@ public class GeminiEmbeddingClient implements EmbeddingClient {
 		return embeddings;
 	}
 
+	@Override
+	public float[] embedQuery(String question) {
+		return embedBatch(List.of("task: search result | query: " + question)).getFirst();
+	}
+
 	private List<float[]> embedBatch(List<String> inputs) {
 		List<EmbedRequest> requests = inputs.stream()
 			.map(input -> new EmbedRequest(MODEL, new Content(List.of(new Part(input))), DIMENSIONS))
