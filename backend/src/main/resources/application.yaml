@@ -8,6 +8,11 @@ spring:
     url: jdbc:postgresql://${DB_HOST:localhost}:5432/cited_answers
     username: cited_answers
     password: ${DB_PASSWORD}
+  http:
+    clients:
+      # Do not let a slow outside API hang our requests forever.
+      connect-timeout: 5s
+      read-timeout: 30s
   servlet:
     multipart:
       max-file-size: 10MB
@@ -16,6 +21,9 @@ spring:
     # Return errors as JSON that includes a readable "detail" message.
     problemdetails:
       enabled: true
+
+gemini:
+  api-key: ${GEMINI_API_KEY}
 
 management:
   endpoint:

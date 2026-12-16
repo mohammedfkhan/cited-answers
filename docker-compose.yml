@@ -22,6 +22,7 @@ services:
       # Inside the Docker network, the database's hostname is its service name.
       DB_HOST: db
       DB_PASSWORD: ${DB_PASSWORD}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?Add GEMINI_API_KEY to .env}
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
