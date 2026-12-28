@@ -10,7 +10,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -58,6 +60,16 @@ class AnswerServiceTest {
 		assertThat(service.answer("Who?")).isEqualTo(Answer.unknown());
 	}
 
+	@Test
+	void tellsTheLlmWhichDocumentEachPassageIsFrom() {
+		searchFinds(chunk(1, 0.8));
+		llmReplies("{\"answerable\": false, \"answer\": \"\", \"citedChunkIds\": []}");
+
+		service.answer("Who?");
+
+		verify(llm).generateJson(anyString(), contains("\"documentStart\":\"Course 101\""));
+	}
+
 	private void searchFinds(RetrievedChunk... chunks) {
 		when(retrieval.search(anyString())).thenReturn(List.of(chunks));
 	}
@@ -67,7 +79,7 @@ class AnswerServiceTest {
 	}
 
 	private static RetrievedChunk chunk(long id, double similarity) {
-		return new RetrievedChunk(id, 1, "file.pdf", 1, "text " + id, similarity);
+		return new RetrievedChunk(id, 1, "file.pdf", "Course 101", 1, "text " + id, similarity);
 	}
 
 }

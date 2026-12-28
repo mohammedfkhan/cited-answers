@@ -19,10 +19,12 @@ public class RetrievalRepository {
 	public List<RetrievedChunk> findClosest(float[] questionEmbedding, int limit) {
 		// <=> is pgvector's cosine distance (smaller is closer), so 1 - distance is similarity.
 		return jdbc.sql("""
-				SELECT c.id, c.document_id, d.filename, c.page_number, c.content,
+				SELECT c.id, c.document_id, d.filename, left(first.content, 200) AS document_start,
+				       c.page_number, c.content,
 				       1 - (c.embedding <=> :question::vector) AS similarity
 				FROM chunks c
 				JOIN documents d ON d.id = c.document_id
+				JOIN chunks first ON first.document_id = c.document_id AND first.chunk_index = 0
 				WHERE c.embedding IS NOT NULL
 				ORDER BY c.embedding <=> :question::vector
 				LIMIT :limit
