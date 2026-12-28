@@ -1,0 +1,17 @@
+Northlake University - CS 3410 Algorithms - Fall Syllabus
+
+Instructor and help. The instructor is Dr. Priya Raman. Her office is Whitman Hall 212, and she holds office hours on Tuesdays and Thursdays from 2:00 pm to 3:30 pm. The teaching assistant is Marcus Bell, who runs a help session every Monday at 6:00 pm in Whitman Hall 105. Email questions are normally answered within one business day. Please include the course number in the subject line, because messages without it are often missed.
+
+Prerequisites. Students must have passed CS 2305 Data Structures with a grade of C or better. Familiarity with proof by induction is strongly recommended, but it is not required. The first two weeks include a short review of recurrences and asymptotic notation for anyone who feels rusty.
+
+Course materials. The required textbook is Foundations of Algorithm Design, third edition. A copy is on two-hour reserve at the library front desk. Lecture slides are posted the evening before each class. Slides are a guide to the lecture, not a replacement for the book, and exam questions may come from assigned readings that were not covered in class.
+
+Grading. Homework counts for 30 percent of the final grade, the midterm exam for 25 percent, the final exam for 35 percent, and class participation for 10 percent. There are eight homework assignments, and the lowest homework score is dropped. Grades are not curved. A final average of 90 or above earns an A, 80 or above earns a B, and 70 or above earns a C.
+
+Exams. The midterm is on October 14 during the normal class time. The final exam is on December 9 at 8:00 am in Whitman Hall 300. Students may bring one handwritten sheet of notes to each exam. Calculators and phones are not allowed. A missed exam can be made up only with a documented medical or family emergency, and the instructor must be told within 24 hours of the exam.
+
+Late work. Homework is due at 11:59 pm on Fridays. Late homework loses 10 percent per day and is not accepted after three days. Each student also has two grace days for the semester, which can be used on any homework without a penalty. Grace days cannot be used for exams or for the final project report.
+
+Collaboration. You may discuss homework ideas with classmates, but every student must write their own solutions and list the names of the people they worked with. Copying code or proofs from another person or from the internet is a violation of the honor code. A first violation results in a zero on the assignment, and a second violation results in an F in the course.
+
+Attendance. Attendance is not recorded in lectures, but participation is based on short in-class exercises. Students can miss up to four exercises without any effect on their participation grade.

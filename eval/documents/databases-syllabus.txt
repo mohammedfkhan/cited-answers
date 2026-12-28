@@ -1,0 +1,17 @@
+Northlake University - CS 3420 Database Systems - Fall Syllabus
+
+Instructor and help. The instructor is Dr. Owen Castellano. His office is Whitman Hall 340, and he holds office hours on Wednesdays from 10:00 am to 12:00 pm. The teaching assistant is Hana Sato, who holds online office hours on Sundays from 4:00 pm to 6:00 pm. Post general questions on the course forum so that other students can benefit from the answer.
+
+Prerequisites. Students must have passed CS 2305 Data Structures and should be comfortable writing programs in Java or Python. No earlier experience with SQL is expected. The first lab walks through installing PostgreSQL and loading the sample data set used all semester.
+
+Course materials. There is no required textbook for this course. Weekly readings are posted on the course site at no cost. Students need a laptop with at least 8 GB of memory to run the lab software. The department has ten loaner laptops, which can be borrowed for the semester from the Whitman Hall help desk.
+
+Grading. The team project counts for 40 percent of the final grade, labs for 30 percent, two quizzes for 10 percent in total, and the final exam for 20 percent. There are ten labs, and the two lowest lab scores are dropped. A final average of 92 or above earns an A, 83 or above earns a B, and 74 or above earns a C.
+
+Team project. Teams of three or four students design and build an application backed by a relational database. A one-page proposal is due on September 26, a schema review takes place in the week of October 20, and final demonstrations are held on December 2 and December 4. All members of a team normally receive the same grade, but the instructor may adjust individual grades based on a confidential peer review.
+
+Exams. There is no midterm in this course. The final exam is on December 11 at 1:00 pm in Whitman Hall 220. It is open book, and students may use any printed material. Laptops are not allowed during the exam.
+
+Late work. Labs are due at 5:00 pm on Thursdays. Late labs are accepted for up to one week with a flat 20 percent penalty. Late project milestones are not accepted, because other teams depend on the review schedule.
+
+Use of AI tools. Students may use AI assistants to explain error messages and concepts. Submitting AI-generated SQL as your own lab work is not allowed. Any use of an AI assistant on the team project must be described in the project report.
