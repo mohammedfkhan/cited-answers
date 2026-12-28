@@ -46,6 +46,16 @@ public class DocumentService {
 		return new UploadResult(documentId, filename, chunks.size());
 	}
 
+	public List<DocumentSummary> list() {
+		return repository.findAll();
+	}
+
+	public void delete(long documentId) {
+		if (!repository.delete(documentId)) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Document not found");
+		}
+	}
+
 	public List<Chunk> getChunks(long documentId) {
 		List<Chunk> chunks = repository.findChunks(documentId);
 		if (chunks.isEmpty()) {

@@ -6,6 +6,7 @@ import java.util.List;
 import com.citedanswers.document.DocumentService.UploadResult;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,6 +32,17 @@ public class DocumentController {
 	@ResponseStatus(HttpStatus.CREATED)
 	public UploadResult upload(@RequestParam("file") MultipartFile file) throws IOException {
 		return service.upload(file.getOriginalFilename(), file.getBytes());
+	}
+
+	@GetMapping
+	public List<DocumentSummary> list() {
+		return service.list();
+	}
+
+	@DeleteMapping("/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void delete(@PathVariable("id") long id) {
+		service.delete(id);
 	}
 
 	@GetMapping("/{id}/chunks")

@@ -36,6 +36,21 @@ public class DocumentRepository {
 		return documentId;
 	}
 
+	public List<DocumentSummary> findAll() {
+		return jdbc.sql("""
+				SELECT d.id, d.filename, count(c.id) AS chunk_count
+				FROM documents d
+				LEFT JOIN chunks c ON c.document_id = d.id
+				GROUP BY d.id
+				ORDER BY d.id
+				""").query(DocumentSummary.class).list();
+	}
+
+	/** Also deletes the document's chunks (ON DELETE CASCADE). Returns false if it did not exist. */
+	public boolean delete(long documentId) {
+		return jdbc.sql("DELETE FROM documents WHERE id = ?").params(documentId).update() == 1;
+	}
+
 	public List<Chunk> findChunks(long documentId) {
 		return jdbc
 			.sql("SELECT id, chunk_index, page_number, content FROM chunks WHERE document_id = ? ORDER BY chunk_index")
