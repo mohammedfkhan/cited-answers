@@ -14,7 +14,7 @@
   {"id": "dev-13", "split": "dev", "type": "unanswerable", "question": "What is the capital of Australia?", "expectedFacts": [], "evidence": [], "forbidden": []},
   {"id": "dev-14", "split": "dev", "type": "unanswerable", "question": "How do I change a flat bicycle tire?", "expectedFacts": [], "evidence": [], "forbidden": []},
   {"id": "dev-15", "split": "dev", "type": "unanswerable", "question": "What is Dr. Raman's phone number?", "expectedFacts": [], "evidence": [], "forbidden": []},
-  {"id": "dev-16", "split": "dev", "type": "unanswerable", "question": "When is the midterm for CS 3420?", "expectedFacts": [], "evidence": [], "forbidden": []},
+  {"id": "dev-16", "split": "dev", "type": "answerable", "question": "When is the midterm for CS 3420?", "expectedFacts": [["no midterm", "not have a midterm", "no midterm exam"]], "evidence": [{"document": "databases-syllabus.txt", "quote": "There is no midterm in this course"}], "forbidden": []},
   {"id": "dev-17", "split": "dev", "type": "unanswerable", "question": "How much does a parking permit cost at Northlake University?", "expectedFacts": [], "evidence": [], "forbidden": []},
   {"id": "dev-18", "split": "dev", "type": "unanswerable", "question": "Who teaches CS 3430?", "expectedFacts": [], "evidence": [], "forbidden": []},
   {"id": "dev-19", "split": "dev", "type": "unanswerable", "question": "What is the monthly rent for a single room in the residence halls?", "expectedFacts": [], "evidence": [], "forbidden": []},
