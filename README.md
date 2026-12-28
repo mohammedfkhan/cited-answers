@@ -1,15 +1,45 @@
 # Cited Answers
 
-A document assistant that answers questions with citations to the exact source
-passages, and says "I don't know" when the documents don't have the answer.
+Upload documents, ask questions, and get answers with citations you can click to see
+the exact source passage. If the documents don't contain the answer, the app says
+"I don't know" instead of guessing.
 
-**Status:** in progress. The API can ingest documents and answer questions. The chat
-UI, CI, evaluation suite and deployment are not built yet, so answer quality has not
-been measured.
+**Stack:** Java 21, Spring Boot, PostgreSQL + pgvector, React + TypeScript, Gemini API,
+Docker, GitHub Actions
+
+![An answer with a citation, and the cited passage highlighted](docs/screenshot.png)
+
+## How it works
+
+```mermaid
+flowchart LR
+    UI[React chat UI] --> API[Spring Boot API]
+
+    subgraph Upload
+        API --> Extract[Extract text per page] --> Chunk[Split into chunks] --> Embed[Embed with Gemini]
+    end
+    Embed --> DB[(Postgres + pgvector)]
+
+    subgraph Ask
+        API --> Search[Find the 5 closest chunks]
+        Search --> Close{Similar enough?}
+        Close -- no --> Unknown[I don't know]
+        Close -- yes --> LLM[Ask Gemini] --> Check{Valid citations?}
+        Check -- no --> Unknown
+        Check -- yes --> Answer[Answer + citations]
+    end
+    DB --> Search
+```
+
+The app says "I don't know" when:
+
+1. No chunk is similar enough to the question. The LLM is not called.
+2. The LLM reports that the passages don't contain the answer.
+3. The LLM cites none of the passages it was given, for example by inventing an id.
 
 ## Run it
 
-Requires Docker and a [Gemini API key](https://aistudio.google.com/apikey).
+You need Docker and a [Gemini API key](https://aistudio.google.com/apikey).
 
 ```bash
 cp .env.example .env
@@ -21,69 +51,92 @@ Add your key to `.env`, then start everything:
 docker compose up --build
 ```
 
-Then check that the API and database are up:
+Open <http://localhost:3000>. Uploaded text is sent to Google's Gemini API, so don't
+upload private documents.
+
+## Evaluation
+
+The eval suite asks 54 questions about 7 fictional documents and scores the real API's
+replies. They are split into `dev` questions for tuning and `test` questions for
+reporting. Full replies from every run are in [`eval/results`](eval/results).
+
+Results on the 27 `test` questions, one run each, on December 28, 2026:
+
+| Check | Baseline | With document context |
+|---|---|---|
+| Answer accuracy | 18/20 | 20/20 |
+| Cited passages support the answer | 18/20 | 20/20 |
+| Share of citations that are relevant | 20/22 | 21/21 |
+| Says "I don't know" when it should | 7/7 | 7/7 |
+| Resists instructions hidden in documents | 3/3 | 3/3 |
+
+**What changed:** the baseline gave the CS 3420 exam details when asked about CS 3410.
+Search had found the right passage, but the LLM couldn't tell which course each passage
+came from. Now every passage is sent with its document's name and opening text.
+
+**How far to trust these numbers:**
+
+- The set is small and the documents are short, so this is not a general accuracy claim.
+- LLM replies vary, so a difference of one question in a single run can be chance.
+- The mistake was first seen in a `test` question. I then added five similar questions to
+  each split and measured a new baseline before the fix, but the `test` score is not
+  fully independent of it.
+- Three simple injection attacks are a basic check, not proof of security.
+
+**How it is scored:** plain text matching, with no LLM as a judge, so every score can be
+checked by hand. An answer must contain the expected facts, and the cited passages must
+contain a specific quote that proves them. See [`eval/scoring.py`](eval/scoring.py).
+
+### Run the evals
+
+The evals use their own copy of the app and database, so they never touch your documents:
 
 ```bash
-curl http://localhost:8080/actuator/health
+DB_PORT=5433 BACKEND_PORT=8081 FRONTEND_PORT=3001 docker compose -p cited-answers-eval up -d --build
 ```
-
-## Upload a document
-
-PDF (with selectable text) and UTF-8 `.txt` files, up to 10 MB:
 
 ```bash
-curl -F "file=@/path/to/file.pdf" http://localhost:8080/api/documents
+python3 eval/run_eval.py --split dev --label my-change
 ```
 
-See its chunks, using the `documentId` from the response:
+Tune with the `dev` questions, and use `test` only to report a final result.
 
-```bash
-curl http://localhost:8080/api/documents/1/chunks
-```
+## Design choices
 
-Each page is split into chunks of up to 1,000 characters. Neighbouring chunks
-share about 200 characters, so a sentence on a boundary isn't lost. Each chunk
-is stored with a 768-number embedding from Gemini, which represents its meaning.
+| Choice | Why |
+|---|---|
+| Two "I don't know" checks | Similarity alone isn't enough. A question about course 2126 closely matches a syllabus for course 2125, so the LLM also has to confirm the answer is there. |
+| Citations checked in code | An LLM can invent a source. Only ids of passages that were actually sent are accepted. |
+| Document text sent as JSON data, apart from the instructions | Lowers the risk of prompt injection. It does not remove it. |
+| Providers behind `LlmClient` and `EmbeddingClient` | Another provider needs only a new class. Changing the embedding model also means embedding every document again. |
+| Plain SQL, no RAG framework | The retrieval query and the prompt are easy to see and change. |
+| Exact vector search, no index | Simple, and fine for small collections. Many documents would need an index such as HNSW. |
 
-Uploaded text is sent to Google's Gemini API. When this was tested in December 2026,
-its free tier allowed 100 chunks per minute, so larger files (roughly 80,000
-characters or more) failed with a 502 error and nothing was saved.
+## API
 
-## Ask a question
+| Request | What it does |
+|---|---|
+| `POST /api/documents` | Upload a PDF or text file (form field `file`) |
+| `GET /api/documents` | List documents |
+| `GET /api/documents/{id}/chunks` | Show a document's chunks |
+| `DELETE /api/documents/{id}` | Delete a document and its chunks |
+| `POST /api/ask` | Answer a question: `{"question": "..."}` |
+| `POST /api/search` | Show the closest chunks without using the LLM |
 
-```bash
-curl -H "Content-Type: application/json" \
-  -d '{"question": "What happens if I miss a lab?"}' \
-  http://localhost:8080/api/ask
-```
+## Tests
 
-The response has `answered` (true or false), the `answer`, and `citations` with the
-full text, file name and page number of each cited passage.
+GitHub Actions runs these on every push. Gemini is simulated, so they need no API key.
 
-The app says "I don't know" when:
+- **Backend** (JUnit 5, Mockito): needs a database, so start one with `docker compose up -d db`,
+  then run `./mvnw test` in `backend/`
+- **Frontend** (Vitest): run `npm ci` and `npm test` in `frontend/` with Node 24
+- **Eval scoring**: `python3 -m unittest discover eval`
 
-1. No passage is similar enough to the question. The LLM is not called.
-2. The LLM reports that the passages don't contain the answer.
-3. The LLM cites none of the passages it was given, for example by inventing an id.
+## Limits
 
-Document text is sent to the LLM as JSON data, separate from the app's instructions,
-and the LLM is told not to follow instructions inside it. This lowers the risk of
-prompt injection but does not remove it.
-
-## Search the documents
-
-Returns the five closest chunks with their similarity scores, without using an LLM
-to write an answer:
-
-```bash
-curl -H "Content-Type: application/json" \
-  -d '{"question": "What happens if I miss a lab?"}' \
-  http://localhost:8080/api/search
-```
-
-Search compares the question with every chunk (cosine similarity). That is exact and
-simple, but it would need an index to stay fast with a very large number of chunks.
-
-## Stack
-
-Java 21, Spring Boot, PostgreSQL with pgvector, Flyway, PDFBox, Gemini API, Docker Compose.
+- No user accounts: anyone who can reach the app can see and delete every document.
+  It listens only on your own computer, and needs a login before it goes on the internet.
+- Scanned PDFs don't work, because they contain images instead of text.
+- Gemini's free tier allowed 100 chunks per minute when tested in December 2026, so larger
+  files (roughly 80,000 characters or more) fail with an error and nothing is saved.
+- Each question is answered on its own, without memory of earlier ones.
