@@ -22,7 +22,10 @@ export function SourcePanel({ citation, onClose }: Props) {
     }
   }, [citation.documentId])
 
-  useEffect(() => highlighted.current?.scrollIntoView?.({ block: 'center' }), [chunks, citation.id])
+  // Scroll to the highlight once the passages have loaded, or when another one is opened.
+  useEffect(() => {
+    highlighted.current?.scrollIntoView({ block: 'center' })
+  }, [chunks, citation.id])
 
   return (
     <aside className="source" aria-label="Source">

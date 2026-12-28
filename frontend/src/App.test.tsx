@@ -10,6 +10,8 @@ vi.mock('./api')
 const citation = { id: 7, documentId: 1, filename: 'guide.pdf', pageNumber: 2, content: 'Open 9 to 5.' }
 
 beforeEach(() => {
+  // jsdom has no scrolling. Like recent Chrome versions, this fake returns a promise.
+  Element.prototype.scrollIntoView = () => Promise.resolve() as never
   vi.mocked(api.listDocuments).mockResolvedValue([{ id: 1, filename: 'guide.pdf', chunkCount: 2 }])
   vi.mocked(api.getChunks).mockResolvedValue([
     { id: 6, chunkIndex: 0, pageNumber: 1, content: 'Welcome.' },

@@ -11,7 +11,10 @@ export function Chat({ openCitation, onOpenCitation }: Props) {
   const [waiting, setWaiting] = useState(false)
   const endOfChat = useRef<HTMLDivElement>(null)
 
-  useEffect(() => endOfChat.current?.scrollIntoView?.({ behavior: 'smooth' }), [messages])
+  // The braces matter: React would treat a returned value as a cleanup function.
+  useEffect(() => {
+    endOfChat.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages])
 
   async function submit(event: FormEvent) {
     event.preventDefault() // stops the browser from reloading the page
